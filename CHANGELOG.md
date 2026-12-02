@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # [Unreleased]
 - [PR 214](https://github.com/salesforce/django-declarative-apis/pull/214) Test against Python 3.12/3.14 and the latest Django 5.x/6.x; the supported Django range is now `>=5.2, <7` (drops Django 4.2 to 5.1).
+- Upgrade to pydantic 2 (`pydantic>=2,<3`) and replace deprecated v1 APIs (`parse_obj` -> `model_validate`).
 
 # [0.34.5]
 - [PR 201](https://github.com/salesforce/django-declarative-apis/pull/201) Pin the ruff lint rule set to the historic default (E + F) so a ruff 0.16 upgrade stays behavior-neutral.

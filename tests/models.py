@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 # For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/BSD-3-Clause
 #
+from typing import Optional
+
 import pydantic
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
@@ -110,18 +112,20 @@ class M2MOwner(models.Model):
 
 
 class PydanticBranch(pydantic.BaseModel):
-    id: int = None
+    id: Optional[int] = None
 
 
 class PydanticBranchChildClass(PydanticBranch):
     pass
 
 
-class InefficientPydanticRoot(pydantic.BaseModel, arbitrary_types_allowed=True):
-    id: int = None
-    branch_a: InefficientBranchA = None
-    branch_b: InefficientBranchB = None
-    branch_p: PydanticBranch = None
+class InefficientPydanticRoot(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(arbitrary_types_allowed=True)
+
+    id: Optional[int] = None
+    branch_a: Optional[InefficientBranchA] = None
+    branch_b: Optional[InefficientBranchB] = None
+    branch_p: Optional[PydanticBranch] = None
 
 
 try:
