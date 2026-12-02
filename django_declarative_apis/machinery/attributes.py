@@ -154,7 +154,7 @@ class TypedEndpointAttributeMixin:
                 raise ValueError(f"Cannot convert {raw_value} to boolean")
 
             if issubclass(self.field_type, pydantic.BaseModel):
-                return self.field_type.parse_obj(raw_value)
+                return self.field_type.model_validate(raw_value)
 
             if isinstance(raw_value, collections.abc.Iterable) and not isinstance(
                 raw_value, (str, dict)
