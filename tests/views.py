@@ -80,7 +80,9 @@ class PydanticFieldEndpointDefinition(EndpointDefinition):
     @endpoint_resource(type=dict)
     def resource(self):
         return {
-            "pydantic_type_field": json.loads(self.pydantic_type_field.json()),
+            "pydantic_type_field": json.loads(
+                self.pydantic_type_field.model_dump_json()
+            ),
         }
 
 
@@ -103,6 +105,6 @@ class NestedPydanticFieldEndpointDefinition(EndpointDefinition):
     def resource(self):
         return {
             "nested_pydantic_type_field": json.loads(
-                self.nested_pydantic_type_field.json()
+                self.nested_pydantic_type_field.model_dump_json()
             ),
         }

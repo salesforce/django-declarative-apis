@@ -6,7 +6,10 @@
 #
 
 import json
+import warnings
 from http import HTTPStatus
+
+import pydantic
 
 from django.test import TestCase, override_settings
 from django.core.cache import cache
@@ -154,6 +157,46 @@ class DeclarativeApisTestCase(TestCase):
                 )
                 if expected_status == HTTPStatus.OK:
                     self.assertDictEqual(json.loads(response.content), data)
+
+    def _post_recording_pydantic_deprecations(self, path, data):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            response = self.client.post(
+                path,
+                consumer=self.consumer,
+                data=data,
+                expected_status_code=HTTPStatus.OK,
+                content_type="application/json",
+            )
+        deprecations = [
+            str(w.message)
+            for w in caught
+            if issubclass(w.category, pydantic.warnings.PydanticDeprecationWarning)
+        ]
+        return response, deprecations
+
+    def test_pydantic_field_endpoint_round_trips_without_deprecations(self):
+        data = {
+            "pydantic_type_field": {
+                "length": 11,
+                "description": "This is a description",
+                "timestamp": "2022-10-24T00:00:00",
+                "words": ["foo", "bar", "baz", "quux"],
+            }
+        }
+        response, deprecations = self._post_recording_pydantic_deprecations(
+            "/pydanticfield", data
+        )
+        self.assertDictEqual(json.loads(response.content), data)
+        self.assertEqual(deprecations, [])
+
+    def test_nested_pydantic_field_endpoint_round_trips_without_deprecations(self):
+        data = {"nested_pydantic_type_field": {"b": "hello", "c": {"a": "world"}}}
+        response, deprecations = self._post_recording_pydantic_deprecations(
+            "/nestedpydanticfield", data
+        )
+        self.assertDictEqual(json.loads(response.content), data)
+        self.assertEqual(deprecations, [])
 
     def test_nested_pydantic_field_endpoint(self):
         good_dict = {"b": "hello", "c": {"a": "world"}}

@@ -794,6 +794,25 @@ class FilterCachingUnhashableTestCase(django.test.TestCase):
             self.assertIsInstance(filtered["branch_p"], dict)
             self.assertEqual(1, filtered["branch_p"]["id"])
 
+    def test_pydantic_models_accept_explicit_none_defaults(self):
+        self.assertTrue(
+            models.InefficientPydanticRoot.model_config["arbitrary_types_allowed"]
+        )
+        root = models.InefficientPydanticRoot.model_validate(
+            {"id": None, "branch_a": None, "branch_b": None, "branch_p": None}
+        )
+        self.assertIsNone(root.id)
+        self.assertIsNone(root.branch_p)
+        self.assertIsNone(models.PydanticBranchChildClass(id=None).id)
+
+        filtered = filtering.apply_filters_to_object(
+            models.InefficientPydanticRoot(
+                branch_p=models.PydanticBranchChildClass(id=None)
+            ),
+            filters.INEFFICIENT_FUNCTION_FILTERS,
+        )
+        self.assertIsInstance(filtered["branch_p"], dict)
+
 
 class CallableFieldCacheKeepAliveTestCase(django.test.TestCase):
     def test_callable_field_cache_retains_inst_reference(self):
