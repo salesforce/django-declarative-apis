@@ -8,7 +8,7 @@ version = "0.34.5"  # set by bumpversion
 description = "Simple, readable, declarative APIs for Django"
 readme = "README.md"
 dependencies = [
-  "Django >=4.2, <7",
+  "Django >=5.2, <7",
   "celery>=4.0.2,!=4.1.0",
   "cryptography>=2.0",
   "decorator==4.0.11",
