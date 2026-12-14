@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.11', '3.12']
-        django: ['4.2', '5.2']
+        python-version: ['3.12', '3.14']
+        django: ['5', '6']
 
     steps:
     - uses: actions/checkout@v4
@@ -20,6 +20,7 @@ jobs:
     - name: install dependencies
       run: |
         make install
+        pip install "Django~=${{ matrix.django }}.0"
     - name: run tests
       run: |
         make test-all
