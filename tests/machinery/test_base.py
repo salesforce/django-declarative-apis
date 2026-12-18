@@ -26,7 +26,7 @@ from django_declarative_apis.machinery.tasks import (
     generic_future_task_runner,
 )
 from django_declarative_apis.resources.utils import HttpStatusCode
-from tests import testutils, models, filters
+from tests import pydantic_compat, testutils, models, filters
 
 _TEST_RESOURCE = {"foo": "bar"}
 
@@ -793,6 +793,28 @@ class FilterCachingUnhashableTestCase(django.test.TestCase):
             # make sure the pydantic child class was expanded
             self.assertIsInstance(filtered["branch_p"], dict)
             self.assertEqual(1, filtered["branch_p"]["id"])
+
+    def test_pydantic_models_accept_explicit_none_defaults(self):
+        self.assertTrue(
+            pydantic_compat.model_config_value(
+                models.InefficientPydanticRoot, "arbitrary_types_allowed"
+            )
+        )
+        root = pydantic_compat.model_validate(
+            models.InefficientPydanticRoot,
+            {"id": None, "branch_a": None, "branch_b": None, "branch_p": None},
+        )
+        self.assertIsNone(root.id)
+        self.assertIsNone(root.branch_p)
+        self.assertIsNone(models.PydanticBranchChildClass(id=None).id)
+
+        filtered = filtering.apply_filters_to_object(
+            models.InefficientPydanticRoot(
+                branch_p=models.PydanticBranchChildClass(id=None)
+            ),
+            filters.INEFFICIENT_FUNCTION_FILTERS,
+        )
+        self.assertIsInstance(filtered["branch_p"], dict)
 
 
 class CallableFieldCacheKeepAliveTestCase(django.test.TestCase):

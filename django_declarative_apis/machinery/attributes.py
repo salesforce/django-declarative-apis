@@ -22,6 +22,17 @@ from . import tasks
 logger = logging.getLogger(__name__)
 
 
+def _validate_pydantic_model(model_class, raw_value):
+    """Build a pydantic model instance from raw data on pydantic 1.x or 2.x.
+
+    pydantic 2 deprecates ``parse_obj`` in favor of ``model_validate``, which
+    pydantic 1 doesn't have.
+    """
+    if hasattr(model_class, "model_validate"):
+        return model_class.model_validate(raw_value)
+    return model_class.parse_obj(raw_value)
+
+
 class EndpointAttribute(metaclass=abc.ABCMeta):
     _next_attribute_number = 0
 
@@ -154,7 +165,7 @@ class TypedEndpointAttributeMixin:
                 raise ValueError(f"Cannot convert {raw_value} to boolean")
 
             if issubclass(self.field_type, pydantic.BaseModel):
-                return self.field_type.parse_obj(raw_value)
+                return _validate_pydantic_model(self.field_type, raw_value)
 
             if isinstance(raw_value, collections.abc.Iterable) and not isinstance(
                 raw_value, (str, dict)

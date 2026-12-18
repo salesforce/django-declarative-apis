@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 # [Unreleased]
+- [PR 213](https://github.com/salesforce/django-declarative-apis/pull/213) Support pydantic 2 without deprecation warnings (pydantic 2 APIs such as `model_validate` are used when available) while keeping pydantic 1.x support so apps can migrate; the requirement is now `pydantic>=1.8,<3` and CI tests both major versions.
 - [PR 214](https://github.com/salesforce/django-declarative-apis/pull/214) Test against Python 3.12/3.14 and the latest Django 5.x/6.x; the supported Django range is now `>=5.2, <7` (drops Django 4.2 to 5.1).
 
 # [0.34.5]

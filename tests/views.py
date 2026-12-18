@@ -19,6 +19,7 @@ from django_declarative_apis.machinery import (
     deferrable_task,
     endpoint_resource,
 )
+from tests import pydantic_compat
 from tests.models import TestModel
 
 
@@ -80,7 +81,9 @@ class PydanticFieldEndpointDefinition(EndpointDefinition):
     @endpoint_resource(type=dict)
     def resource(self):
         return {
-            "pydantic_type_field": json.loads(self.pydantic_type_field.json()),
+            "pydantic_type_field": json.loads(
+                pydantic_compat.model_dump_json(self.pydantic_type_field)
+            ),
         }
 
 
@@ -103,6 +106,6 @@ class NestedPydanticFieldEndpointDefinition(EndpointDefinition):
     def resource(self):
         return {
             "nested_pydantic_type_field": json.loads(
-                self.nested_pydantic_type_field.json()
+                pydantic_compat.model_dump_json(self.nested_pydantic_type_field)
             ),
         }
