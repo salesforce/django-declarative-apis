@@ -14,7 +14,7 @@ import pydantic
 from django.test import TestCase, override_settings
 from django.core.cache import cache
 
-from . import testutils
+from . import pydantic_compat, testutils
 
 from django_declarative_apis import models as auth_models
 
@@ -175,6 +175,7 @@ class DeclarativeApisTestCase(TestCase):
         ]
         return response, deprecations
 
+    @pydantic_compat.skip_unless_pydantic_v2
     def test_pydantic_field_endpoint_round_trips_without_deprecations(self):
         data = {
             "pydantic_type_field": {
@@ -190,6 +191,7 @@ class DeclarativeApisTestCase(TestCase):
         self.assertDictEqual(json.loads(response.content), data)
         self.assertEqual(deprecations, [])
 
+    @pydantic_compat.skip_unless_pydantic_v2
     def test_nested_pydantic_field_endpoint_round_trips_without_deprecations(self):
         data = {"nested_pydantic_type_field": {"b": "hello", "c": {"a": "world"}}}
         response, deprecations = self._post_recording_pydantic_deprecations(

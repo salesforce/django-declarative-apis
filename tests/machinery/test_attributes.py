@@ -1,12 +1,14 @@
 import datetime
 import unittest
 import warnings
+from unittest import mock
 
 import pydantic
 from django.test import RequestFactory
 from django.http import QueryDict
 from django_declarative_apis import machinery
 from django_declarative_apis.machinery import errors
+from tests import pydantic_compat
 
 
 class _PydanticPayload(pydantic.BaseModel):
@@ -15,6 +17,21 @@ class _PydanticPayload(pydantic.BaseModel):
 
 
 class TestPydanticFieldCoercion(unittest.TestCase):
+    @unittest.skipIf(
+        pydantic_compat.PYDANTIC_V2, "parse_obj is only the native API in pydantic 1"
+    )
+    def test_coerce_pydantic_model_uses_parse_obj_on_pydantic_1(self):
+        raw_value = {"length": 11, "timestamp": "2022-10-24T00:00:00"}
+        field = machinery.field(type=_PydanticPayload, name="payload")
+        with mock.patch.object(
+            _PydanticPayload, "parse_obj", wraps=_PydanticPayload.parse_obj
+        ) as parse_obj:
+            actual = field.coerce_value_to_type(raw_value)
+        parse_obj.assert_called_once_with(raw_value)
+        self.assertIsInstance(actual, _PydanticPayload)
+        self.assertEqual(actual.length, 11)
+
+    @pydantic_compat.skip_unless_pydantic_v2
     def test_coerce_pydantic_model_without_deprecation_warning(self):
         field = machinery.field(type=_PydanticPayload, name="payload")
         with warnings.catch_warnings():

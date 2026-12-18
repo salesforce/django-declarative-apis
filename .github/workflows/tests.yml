@@ -10,6 +10,15 @@ jobs:
       matrix:
         python-version: ['3.12', '3.14']
         django: ['5', '6']
+        pydantic: ['2']
+        # pydantic 1.x is still supported so downstream apps can migrate to 2.x
+        include:
+          - python-version: '3.12'
+            django: '5'
+            pydantic: '1'
+          - python-version: '3.14'
+            django: '6'
+            pydantic: '1'
 
     steps:
     - uses: actions/checkout@v4
@@ -20,7 +29,7 @@ jobs:
     - name: install dependencies
       run: |
         make install
-        pip install "Django~=${{ matrix.django }}.0"
+        pip install "Django~=${{ matrix.django }}.0" "pydantic~=${{ matrix.pydantic }}.0"
     - name: run tests
       run: |
         make test-all

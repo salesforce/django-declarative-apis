@@ -119,9 +119,9 @@ class PydanticBranchChildClass(PydanticBranch):
     pass
 
 
-class InefficientPydanticRoot(pydantic.BaseModel):
-    model_config = pydantic.ConfigDict(arbitrary_types_allowed=True)
-
+# The class keyword form of the config works on both pydantic 1.x and 2.x;
+# pydantic 1 ignores `model_config`.
+class InefficientPydanticRoot(pydantic.BaseModel, arbitrary_types_allowed=True):
     id: Optional[int] = None
     branch_a: Optional[InefficientBranchA] = None
     branch_b: Optional[InefficientBranchB] = None
