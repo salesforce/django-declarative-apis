@@ -166,6 +166,13 @@ Emitter.register("xml", XMLEmitter, "text/xml; charset=utf-8")
 Mimer.register(lambda *a: None, ("text/xml",))
 
 
+class _BytesJSONEncoder(DjangoJSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, (bytes, bytearray)):
+            return obj.decode("utf-8")
+        return super().default(obj)
+
+
 class JSONEmitter(Emitter):
     """
     JSON emitter, understands timestamps.
@@ -173,6 +180,7 @@ class JSONEmitter(Emitter):
 
     def decode(self, data):
         if isinstance(data, list):
+            data = list(data)
             for num, val in enumerate(data):
                 try:
                     data[num] = val.decode("utf8")
@@ -191,7 +199,7 @@ class JSONEmitter(Emitter):
 
         return json.dumps(
             self.decode(self.construct()),
-            cls=DjangoJSONEncoder,
+            cls=_BytesJSONEncoder,
             ensure_ascii=False,
             indent=4,
         )
