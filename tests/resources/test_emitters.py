@@ -103,6 +103,21 @@ class XMLEmitterTestCase(unittest.TestCase):
 
 
 class JSONEmitterTestCase(unittest.TestCase):
+    def test_render_preserves_input_list(self):
+        data = [b"foo", "bar"]
+        em = emitters.JSONEmitter(data, lambda: None)
+        resp = em.render(django.test.RequestFactory().get("/"))
+        self.assertEqual(json.loads(resp), ["foo", "bar"])
+        self.assertEqual(data, [b"foo", "bar"])
+
+    def test_render_nested_bytes(self):
+        name = "café".encode("utf-8")
+        data = {"items": [{"name": name, "count": 2}]}
+        em = emitters.JSONEmitter(data, lambda: None)
+        resp = em.render(django.test.RequestFactory().get("/"))
+        self.assertEqual(json.loads(resp), {"items": [{"name": "café", "count": 2}]})
+        self.assertEqual(data["items"][0]["name"], name)
+
     def test_decode(self):
         # one bytes object and one string to test internal decoding
         em = emitters.JSONEmitter([b"foo", "bar"], lambda: None)
