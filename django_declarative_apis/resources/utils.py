@@ -152,8 +152,12 @@ class Mimer:
         for a certain mimetype.
         """
         for loadee, mimes in Mimer.TYPES.items():
+            if isinstance(mimes, str):
+                mimes = (mimes,)
             for mime in mimes:
-                if ctype.startswith(mime):
+                # Exact match: a prefix match would parse "application/jsonx"
+                # as JSON.
+                if ctype == mime:
                     return loadee
 
     def content_type(self):
@@ -165,7 +169,14 @@ class Mimer:
 
         # Content-Type format:
         # http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.17
-        ctype = self.request.META.get("CONTENT_TYPE", type_formencoded).split(";")[0]
+        # Media types are case-insensitive (RFC 9110) and may carry surrounding
+        # whitespace; normalize so "Application/JSON" is not silently unparsed.
+        ctype = (
+            self.request.META.get("CONTENT_TYPE", type_formencoded)
+            .split(";")[0]
+            .strip()
+            .lower()
+        )
 
         if type_formencoded in ctype:
             return None

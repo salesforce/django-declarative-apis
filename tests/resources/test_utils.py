@@ -90,6 +90,23 @@ class MimerTestCase(unittest.TestCase):
         self.assertEqual(req.PUT, {})
         self.assertEqual(req.data, data)
 
+    def test_translate_non_lowercase_content_type(self):
+        data = {"foo": "bar"}
+        for content_type in ("Application/JSON", " application/json "):
+            with self.subTest(content_type=content_type):
+                req = django.test.RequestFactory().post(
+                    "/", json.dumps(data), content_type=content_type
+                )
+                self.assertEqual(utils.Mimer(req).translate().data, data)
+
+    def test_translate_similar_unknown_content_type(self):
+        req = django.test.RequestFactory().post(
+            "/", json.dumps({"foo": "bar"}), content_type="application/jsonx"
+        )
+        mimer = utils.Mimer(req)
+        self.assertIsNone(mimer.loader_for_type("application/jsonx"))
+        self.assertIsNone(mimer.translate().data)
+
     def test_translate_none_deserializer(self):
         with mock.patch.dict(
             "django_declarative_apis.resources.utils.Mimer.TYPES",
